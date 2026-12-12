@@ -86,7 +86,7 @@ export default function Home() {
               alt="Jackie Steele"
               fill
               sizes="300px"
-              style={{ objectFit: "cover", objectPosition: "50% 0%" }}
+              style={{ objectFit: "cover", objectPosition: "50% 14%" }}
             />
           </div>
           <div className="about-text">
