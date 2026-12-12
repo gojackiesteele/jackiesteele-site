@@ -82,11 +82,11 @@ export default function Home() {
         <div className="wrap about">
           <div className="headshot">
             <Image
-              src="/photos/headshot.jpg"
+              src="/photos/headshot-2.jpg"
               alt="Jackie Steele"
               fill
               sizes="300px"
-              style={{ objectFit: "cover", objectPosition: "50% 25%" }}
+              style={{ objectFit: "cover", objectPosition: "50% 0%" }}
             />
           </div>
           <div className="about-text">
