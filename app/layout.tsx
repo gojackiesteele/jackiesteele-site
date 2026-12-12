@@ -12,6 +12,7 @@ export const metadata: Metadata = {
   title: "Jackie Steele",
   description,
   openGraph: { title: "Jackie Steele", description, url: "/", type: "website" },
+  twitter: { card: "summary_large_image", title: "Jackie Steele", description },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
