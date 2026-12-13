@@ -13,7 +13,7 @@ type Moment = "intro" | "tremolo" | "wail" | "bike";
 export type Caption = { text: string; to?: SectionId; link?: string };
 
 export const CAPTIONS: Record<Moment, Caption> = {
-  intro: { text: "Tap the loons, the bike and the skyline for sound." },
+  intro: { text: "Tap the loons and the bike for sound." },
   tremolo: {
     text: "The tremolo: the laughing call, and what I'm known for.",
     to: "about",
@@ -141,29 +141,6 @@ export default function LakeScene({
     vibrato.stop(t + 2.5);
   }
 
-  // Two strikes of a light rail bell, for the downtown skyline.
-  function playBell() {
-    const a = ctx();
-    if (!a) return;
-    const start = a.currentTime + 0.02;
-    for (const strike of [0, 0.34]) {
-      const t = start + strike;
-      // A struck bell is a few out-of-tune overtones that each die away at their own pace.
-      for (const [ratio, level, ring] of [[1, 0.22, 1.1], [2.76, 0.1, 0.6], [5.4, 0.05, 0.3]]) {
-        const tone = a.createOscillator();
-        const out = a.createGain();
-        tone.type = "sine";
-        tone.frequency.value = 1245 * ratio;
-        out.gain.setValueAtTime(0, t);
-        out.gain.linearRampToValueAtTime(level, t + 0.005);
-        out.gain.exponentialRampToValueAtTime(0.0001, t + ring);
-        tone.connect(out).connect(a.destination);
-        tone.start(t);
-        tone.stop(t + ring + 0.05);
-      }
-    }
-  }
-
   function playFreewheel() {
     const a = ctx();
     if (!a) return;
@@ -227,11 +204,6 @@ export default function LakeScene({
   }
 
   function onSkyline() {
-    try {
-      playBell();
-    } catch {
-      // See onBigLoon.
-    }
     window.location.hash = "work";
   }
 
@@ -294,7 +266,7 @@ export default function LakeScene({
           </g>
         )}
       </svg>
-      <button type="button" className="hotspot" style={box(SPOTS.skyline)} onClick={onSkyline} aria-label="Ring the light rail bell and open Work" />
+      <button type="button" className="hotspot" style={box(SPOTS.skyline)} onClick={onSkyline} aria-label="Open Work" />
       <button type="button" className="hotspot" style={box(SPOTS.loon)} onClick={onBigLoon} aria-label="Play the loon's tremolo call" />
       <button type="button" className="hotspot" style={box(SPOTS.loonSmall)} onClick={onSmallLoon} aria-label="Play the loon's wail call" />
       <button type="button" className="hotspot" style={box(SPOTS.bike)} onClick={onBike} aria-label="Spin the bike's freewheel" />
