@@ -1,5 +1,5 @@
 import Image from "next/image";
-import LakeScene from "@/components/LakeScene";
+import Home from "@/components/Home";
 import Gallery from "@/components/Gallery";
 
 const EMAIL = "gojackiesteele@gmail.com";
@@ -48,112 +48,87 @@ const jobs = [
   },
 ];
 
-export default function Home() {
-  return (
-    <div className="page">
-      <nav className="nav wrap">
-        <a href="#top" className="brand">
-          <span className="brand-dot" />
-          jackie steele
-        </a>
-        <div className="nav-links">
-          <a href="#about">About</a>
-          <a href="#work">Work</a>
-          <a href="#gallery">Gallery</a>
-          <a href="#contact">Contact</a>
+export default function Page() {
+  const about = (
+    <div className="about">
+      <div className="headshot">
+        <Image
+          src="/photos/headshot-2.jpg"
+          alt="Jackie Steele"
+          fill
+          sizes="240px"
+          style={{ objectFit: "cover", objectPosition: "50% 14%" }}
+        />
+      </div>
+      <div className="about-text">
+        <h2>About me</h2>
+        <p>
+          I&apos;ve spent more than a decade where people and systems meet: from the service floor
+          at Ameriprise, to product roles at Levi Strauss &amp; Co., to public-sector analytics in
+          New Mexico, and now enterprise AI at Stitch Fix. I love finding the manual,
+          judgment-heavy work that sits between systems, automating it with the people who do it,
+          and teaching them to run what we ship. Off the clock, you&apos;ll find me riding bikes
+          with <a href="https://briansteele.dev/">my favorite person</a>,{" "}
+          <a href="https://shop.sisyphuscoffee.com/">roasting and drinking coffee</a>, at a
+          women-in-data meetup, or with my dogs.
+        </p>
+        <div className="pills">
+          {focus.map((f) => (
+            <span key={f.label} className={f.dark ? "pill pill-dark" : "pill"}>
+              {f.label}
+            </span>
+          ))}
         </div>
-      </nav>
+      </div>
+    </div>
+  );
 
-      <header id="top" className="hero wrap">
-        <div className="hero-text">
-          <h1>Hi, I&apos;m Jackie.</h1>
-          <p>
-            AI Solutions Engineer in Minneapolis. I help teams put GenAI and agentic automation to
-            work, ride long miles, and keep one ear out for loons.
-          </p>
-          <a href="#contact" className="button">
-            Say hello
-          </a>
-        </div>
-        <LakeScene />
-      </header>
-
-      <section id="about" className="band band-light">
-        <div className="wrap about">
-          <div className="headshot">
-            <Image
-              src="/photos/headshot-2.jpg"
-              alt="Jackie Steele"
-              fill
-              sizes="300px"
-              style={{ objectFit: "cover", objectPosition: "50% 14%" }}
-            />
-          </div>
-          <div className="about-text">
-            <h2>About me</h2>
-            <p>
-              I&apos;ve spent more than a decade where people and systems meet: from the service
-              floor at Ameriprise, to product roles at Levi Strauss &amp; Co., to public-sector
-              analytics in New Mexico, and now enterprise AI at Stitch Fix. I love finding the
-              manual, judgment-heavy work that sits between systems, automating it with the people
-              who do it, and teaching them to run what we ship. Off the clock, you&apos;ll find me
-              riding bikes with <a href="https://briansteele.dev/">my favorite person</a>,{" "}
-              <a href="https://shop.sisyphuscoffee.com/">roasting and drinking coffee</a>, at a
-              women-in-data meetup, or with my dogs.
-            </p>
-            <div className="pills">
-              {focus.map((f) => (
-                <span key={f.label} className={f.dark ? "pill pill-dark" : "pill"}>
-                  {f.label}
-                </span>
+  const work = (
+    <div className="work">
+      <h2>Work</h2>
+      {jobs.map((j) => (
+        <div key={j.role} className="job">
+          <div className="job-when">{j.when}</div>
+          <div className="job-body">
+            <h3>{j.role}</h3>
+            <p>{j.desc}</p>
+            <div className="tags">
+              {j.tags.map((t) => (
+                <span key={t}>{t}</span>
               ))}
             </div>
           </div>
         </div>
-      </section>
-
-      <section id="work" className="wrap work">
-        <h2>Work</h2>
-        {jobs.map((j) => (
-          <div key={j.role} className="job">
-            <div className="job-when">{j.when}</div>
-            <div className="job-body">
-              <h3>{j.role}</h3>
-              <p>{j.desc}</p>
-              <div className="tags">
-                {j.tags.map((t) => (
-                  <span key={t}>{t}</span>
-                ))}
-              </div>
-            </div>
-          </div>
-        ))}
-      </section>
-
-      <section id="gallery" className="band band-mauve">
-        <div className="wrap gallery">
-          <h2>Gallery</h2>
-          <p>Rides, lakes and life outside of work.</p>
-          <Gallery />
-        </div>
-      </section>
-
-      <footer id="contact" className="wrap contact">
-        <h2>Let&apos;s talk</h2>
-        <p>Coffee, rides, or a project you&apos;re dreaming up.</p>
-        <div className="contact-links">
-          <a href={`mailto:${EMAIL}`} className="button">
-            {EMAIL}
-          </a>
-          <a href="https://github.com/gojackiesteele" className="button">
-            GitHub
-          </a>
-          <a href="https://www.linkedin.com/in/jackiepsteele/" className="button">
-            LinkedIn
-          </a>
-        </div>
-        <p className="fine">jackiesteele.dev · Minneapolis, MN</p>
-      </footer>
+      ))}
     </div>
   );
+
+  const gallery = (
+    <div className="gallery">
+      <h2>Gallery</h2>
+      <p>Rides, lakes and life outside of work.</p>
+      <Gallery />
+    </div>
+  );
+
+  const contact = (
+    <div className="contact">
+      <h2>Let&apos;s talk</h2>
+      <p>Coffee, rides, or a project you&apos;re dreaming up.</p>
+      <div className="contact-links">
+        <a href={`mailto:${EMAIL}`} className="button">
+          {EMAIL}
+        </a>
+        <a href="https://github.com/gojackiesteele" className="button">
+          GitHub
+        </a>
+        <a href="https://www.linkedin.com/in/jackiepsteele/" className="button">
+          LinkedIn
+        </a>
+      </div>
+      <p className="fine">jackiesteele.dev · Minneapolis, MN</p>
+    </div>
+  );
+
+  return <Home sections={{ about, work, gallery, contact }} />;
 }

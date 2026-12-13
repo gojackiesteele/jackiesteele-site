@@ -5,16 +5,41 @@ import { lakeBack, lakeFront } from "./lakeArt";
 
 type AudioWindow = Window & { webkitAudioContext?: typeof AudioContext };
 
-const TREMOLO_TEXT =
-  "The tremolo: the laughing call, and what I'm known for. Tap the little loon for the wail.";
-const WAIL_TEXT =
-  'The wail: a long "where are you?" across the water at dusk. Tap the big loon for the tremolo.';
-const BIKE_TEXT = "Coasting on the lake path. That buzz is the freewheel.";
+export type Sky = "clear" | "cloud" | "rain" | "snow";
+export type SectionId = "about" | "work" | "gallery" | "contact";
 
-export default function LakeScene() {
+type Moment = "intro" | "tremolo" | "wail" | "bike";
+
+const CAPTIONS: Record<Moment, { text: string; to?: SectionId; link?: string }> = {
+  intro: { text: "Tap a loon, the bike or the skyline (sound on)." },
+  tremolo: {
+    text: "The tremolo: the laughing call, and what I'm known for.",
+    to: "about",
+    link: "More about me",
+  },
+  wail: {
+    text: 'The wail: a long "where are you?" across the water.',
+    to: "contact",
+    link: "Come find me",
+  },
+  bike: {
+    text: "Coasting on the lake path. That buzz is the freewheel.",
+    to: "gallery",
+    link: "See the gallery",
+  },
+};
+
+// Fixed positions so the weather looks the same on the server and in the browser.
+const FLAKES = Array.from({ length: 36 }, (_, i) => ({
+  x: (i * 97) % 640,
+  delay: ((i * 37) % 60) / 10,
+  size: 1.4 + (i % 3) * 0.7,
+}));
+
+export default function LakeScene({ sky }: { sky: Sky }) {
   const audio = useRef<AudioContext | null>(null);
   const tremoloClip = useRef<HTMLAudioElement | null>(null);
-  const [caption, setCaption] = useState("Tap a loon or the bike (sound on).");
+  const [moment, setMoment] = useState<Moment>("intro");
   const [bigWide, setBigWide] = useState(false);
   const [smallWide, setSmallWide] = useState(false);
 
@@ -133,7 +158,7 @@ export default function LakeScene() {
     } catch {
       // Sound is a bonus; the caption still updates if audio is unavailable.
     }
-    setCaption(TREMOLO_TEXT);
+    setMoment("tremolo");
     setBigWide(!bigWide);
   }
 
@@ -143,7 +168,7 @@ export default function LakeScene() {
     } catch {
       // See onBigLoon.
     }
-    setCaption(WAIL_TEXT);
+    setMoment("wail");
     setSmallWide(!smallWide);
   }
 
@@ -153,9 +178,10 @@ export default function LakeScene() {
     } catch {
       // See onBigLoon.
     }
-    setCaption(BIKE_TEXT);
+    setMoment("bike");
   }
 
+  const caption = CAPTIONS[moment];
   const r = bigWide ? 44 : 26;
   const r2 = smallWide ? 26 : 15;
 
@@ -165,20 +191,48 @@ export default function LakeScene() {
         <svg
           viewBox="0 0 640 400"
           role="img"
-          aria-label="Two common loons with black and white checkered backs float on a lake at dusk in front of the Minneapolis skyline, beside a paved path with a white road bike"
+          aria-label="Two common loons with black and white checkered backs float on a lake in front of the Minneapolis skyline, beside a paved path with a white road bike"
         >
           <g dangerouslySetInnerHTML={{ __html: lakeBack }} />
-          <ellipse className="ripple" cx="160" cy="304" rx={r} ry={r / 5} fill="none" stroke="#c99bb8" strokeWidth="1.5" opacity=".6" />
-          <ellipse className="ripple" cx="160" cy="304" rx={r * 1.7} ry={r / 3} fill="none" stroke="#c99bb8" strokeWidth="1" opacity=".35" />
-          <ellipse className="ripple" cx="555" cy="237" rx={r2} ry={r2 / 5} fill="none" stroke="#c99bb8" strokeWidth="1.2" opacity=".6" />
-          <ellipse className="ripple" cx="555" cy="237" rx={r2 * 1.7} ry={r2 / 3} fill="none" stroke="#c99bb8" strokeWidth="0.8" opacity=".35" />
+          <ellipse className="ripple" cx="160" cy="304" rx={r} ry={r / 5} fill="none" stroke="var(--ripple)" strokeWidth="1.5" opacity=".6" />
+          <ellipse className="ripple" cx="160" cy="304" rx={r * 1.7} ry={r / 3} fill="none" stroke="var(--ripple)" strokeWidth="1" opacity=".35" />
+          <ellipse className="ripple" cx="555" cy="237" rx={r2} ry={r2 / 5} fill="none" stroke="var(--ripple)" strokeWidth="1.2" opacity=".6" />
+          <ellipse className="ripple" cx="555" cy="237" rx={r2 * 1.7} ry={r2 / 3} fill="none" stroke="var(--ripple)" strokeWidth="0.8" opacity=".35" />
+          {(sky === "cloud" || sky === "rain" || sky === "snow") && (
+            <g className="clouds">
+              <path d="M250 78 a20 20 0 0 1 36 -12 a26 26 0 0 1 48 6 a18 18 0 0 1 4 36 h-84 a16 16 0 0 1 -4 -30z" />
+              <path d="M468 62 a16 16 0 0 1 29 -10 a21 21 0 0 1 39 5 a15 15 0 0 1 3 29 h-68 a13 13 0 0 1 -3 -24z" />
+            </g>
+          )}
           <g dangerouslySetInnerHTML={{ __html: lakeFront }} />
+          {sky === "snow" && (
+            <g className="snow">
+              {FLAKES.map((f, i) => (
+                <circle key={i} cx={f.x} cy="-6" r={f.size} style={{ animationDelay: `-${f.delay}s` }} />
+              ))}
+            </g>
+          )}
+          {sky === "rain" && (
+            <g className="rain">
+              {FLAKES.map((f, i) => (
+                <path key={i} d={`M${f.x} -14 l-4 14`} style={{ animationDelay: `-${f.delay / 4}s` }} />
+              ))}
+            </g>
+          )}
         </svg>
+        <a className="hotspot hotspot-skyline" href="#work" aria-label="Open Work" />
         <button type="button" className="hotspot hotspot-loon" onClick={onBigLoon} aria-label="Play the loon's tremolo call" />
         <button type="button" className="hotspot hotspot-loon-small" onClick={onSmallLoon} aria-label="Play the loon's wail call" />
         <button type="button" className="hotspot hotspot-bike" onClick={onBike} aria-label="Spin the bike's freewheel" />
       </div>
-      <p className="scene-caption" aria-live="polite">{caption}</p>
+      <p className="scene-caption" aria-live="polite">
+        {caption.text}{" "}
+        {caption.to && (
+          <a href={`#${caption.to}`} className="caption-link">
+            {caption.link} →
+          </a>
+        )}
+      </p>
     </div>
   );
 }
