@@ -13,7 +13,7 @@ type Moment = "intro" | "tremolo" | "wail" | "bike";
 export type Caption = { text: string; to?: SectionId; link?: string };
 
 export const CAPTIONS: Record<Moment, Caption> = {
-  intro: { text: "Tap the loons and the bike for sound." },
+  intro: { text: "Tap the loons, the bike and the skyline for sound." },
   tremolo: {
     text: "The tremolo: the laughing call, and what I'm known for.",
     to: "about",
@@ -141,6 +141,49 @@ export default function LakeScene({
     vibrato.stop(t + 2.5);
   }
 
+  // A quick burst of typing for the skyline: each key is a crisp click plus a soft thud.
+  function playTyping() {
+    const a = ctx();
+    if (!a) return;
+    const length = Math.floor(a.sampleRate * 0.03);
+    const noise = a.createBuffer(1, length, a.sampleRate);
+    const data = noise.getChannelData(0);
+    for (let i = 0; i < length; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 4);
+    }
+    const out = a.createGain();
+    out.gain.value = 0.55;
+    out.connect(a.destination);
+    // Uneven gaps, like real typing: a few quick words, then a firmer Return key.
+    const gaps = [0, 0.09, 0.07, 0.11, 0.08, 0.19, 0.07, 0.09, 0.06, 0.1, 0.21, 0.08, 0.07, 0.1, 0.26];
+    let t = a.currentTime + 0.02;
+    gaps.forEach((gap, i) => {
+      t += gap;
+      const last = i === gaps.length - 1;
+      const click = a.createBufferSource();
+      click.buffer = noise;
+      click.playbackRate.value = (last ? 0.6 : 0.9) + Math.random() * 0.3;
+      const crisp = a.createBiquadFilter();
+      crisp.type = "bandpass";
+      crisp.frequency.value = last ? 1700 : 2400 + Math.random() * 1200;
+      crisp.Q.value = 1.2;
+      const level = a.createGain();
+      level.gain.value = last ? 1 : 0.5 + Math.random() * 0.35;
+      click.connect(crisp).connect(level).connect(out);
+      click.start(t);
+
+      const thud = a.createOscillator();
+      const thudLevel = a.createGain();
+      thud.frequency.setValueAtTime(last ? 150 : 210, t);
+      thud.frequency.exponentialRampToValueAtTime(70, t + 0.05);
+      thudLevel.gain.setValueAtTime(last ? 0.5 : 0.25, t);
+      thudLevel.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+      thud.connect(thudLevel).connect(out);
+      thud.start(t);
+      thud.stop(t + 0.08);
+    });
+  }
+
   function playFreewheel() {
     const a = ctx();
     if (!a) return;
@@ -204,6 +247,11 @@ export default function LakeScene({
   }
 
   function onSkyline() {
+    try {
+      playTyping();
+    } catch {
+      // See onBigLoon.
+    }
     window.location.hash = "work";
   }
 
@@ -266,7 +314,7 @@ export default function LakeScene({
           </g>
         )}
       </svg>
-      <button type="button" className="hotspot" style={box(SPOTS.skyline)} onClick={onSkyline} aria-label="Open Work" />
+      <button type="button" className="hotspot" style={box(SPOTS.skyline)} onClick={onSkyline} aria-label="Play typing and open Work" />
       <button type="button" className="hotspot" style={box(SPOTS.loon)} onClick={onBigLoon} aria-label="Play the loon's tremolo call" />
       <button type="button" className="hotspot" style={box(SPOTS.loonSmall)} onClick={onSmallLoon} aria-label="Play the loon's wail call" />
       <button type="button" className="hotspot" style={box(SPOTS.bike)} onClick={onBike} aria-label="Spin the bike's freewheel" />
