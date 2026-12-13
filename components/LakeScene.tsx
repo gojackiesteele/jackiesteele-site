@@ -13,6 +13,7 @@ const BIKE_TEXT = "Coasting on the lake path. That buzz is the freewheel.";
 
 export default function LakeScene() {
   const audio = useRef<AudioContext | null>(null);
+  const tremoloClip = useRef<HTMLAudioElement | null>(null);
   const [caption, setCaption] = useState("Tap a loon or the bike (sound on).");
   const [bigWide, setBigWide] = useState(false);
   const [smallWide, setSmallWide] = useState(false);
@@ -25,7 +26,7 @@ export default function LakeScene() {
     return audio.current;
   }
 
-  // The sounds below are synthesized stand-ins until real recordings are added.
+  // The wail and freewheel are synthesized; the tremolo below is a fallback for the recording.
   function playTremolo() {
     const a = ctx();
     if (!a) return;
@@ -117,8 +118,18 @@ export default function LakeScene() {
   }
 
   function onBigLoon() {
+    // Jackie's own tremolo recording; the synthesized call is only a fallback.
     try {
-      playTremolo();
+      if (!tremoloClip.current) tremoloClip.current = new Audio("/sounds/tremolo.mp3");
+      const clip = tremoloClip.current;
+      clip.currentTime = 0;
+      clip.play().catch(() => {
+        try {
+          playTremolo();
+        } catch {
+          // Sound is a bonus; the caption still updates if audio is unavailable.
+        }
+      });
     } catch {
       // Sound is a bonus; the caption still updates if audio is unavailable.
     }
