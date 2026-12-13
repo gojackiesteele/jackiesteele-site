@@ -8,7 +8,7 @@ const description =
   "AI Solutions Engineer in Minneapolis. GenAI and agentic automation, long bike rides, and loons.";
 
 const themeScript =
-  "try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}";
+  "try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;if(localStorage.getItem('sound')==='off')document.documentElement.dataset.sound='off'}catch(e){}";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://jackiesteele.dev"),
@@ -22,7 +22,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={jost.className} data-theme="dark" suppressHydrationWarning>
       <body>
-        {/* Applies a saved light/dark choice before the page paints, so it never flashes. */}
+        {/* Applies saved light/dark and sound choices before the page paints, so it never flashes. */}
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         {children}
       </body>

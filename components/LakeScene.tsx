@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { lakeBack, lakeFront } from "./lakeArt";
 
 type AudioWindow = Window & { webkitAudioContext?: typeof AudioContext };
@@ -74,7 +74,21 @@ export default function LakeScene({
   const [bigWide, setBigWide] = useState(false);
   const [smallWide, setSmallWide] = useState(false);
 
+  // When a visitor turns sound off, stop whatever is still ringing.
+  useEffect(() => {
+    function onSoundChange() {
+      if (document.documentElement.dataset.sound !== "off") return;
+      tremoloClip.current?.pause();
+      void audio.current?.suspend();
+    }
+    window.addEventListener("soundchange", onSoundChange);
+    return () => window.removeEventListener("soundchange", onSoundChange);
+  }, []);
+
+  const muted = () => document.documentElement.dataset.sound === "off";
+
   function ctx(): AudioContext | null {
+    if (muted()) return null;
     const Ctor = window.AudioContext ?? (window as AudioWindow).webkitAudioContext;
     if (!Ctor) return null;
     if (!audio.current) audio.current = new Ctor();
@@ -200,19 +214,21 @@ export default function LakeScene({
 
   function onBigLoon() {
     // Jackie's own tremolo recording; the synthesized call is only a fallback.
-    try {
-      if (!tremoloClip.current) tremoloClip.current = new Audio("/sounds/tremolo.mp3");
-      const clip = tremoloClip.current;
-      clip.currentTime = 0;
-      clip.play().catch(() => {
-        try {
-          playTremolo();
-        } catch {
-          // Sound is a bonus; the caption still updates if audio is unavailable.
-        }
-      });
-    } catch {
-      // Sound is a bonus; the caption still updates if audio is unavailable.
+    if (!muted()) {
+      try {
+        if (!tremoloClip.current) tremoloClip.current = new Audio("/sounds/tremolo.mp3");
+        const clip = tremoloClip.current;
+        clip.currentTime = 0;
+        clip.play().catch(() => {
+          try {
+            playTremolo();
+          } catch {
+            // Sound is a bonus; the caption still updates if audio is unavailable.
+          }
+        });
+      } catch {
+        // Sound is a bonus; the caption still updates if audio is unavailable.
+      }
     }
     onCaption(CAPTIONS.tremolo);
     setBigWide(!bigWide);

@@ -51,6 +51,19 @@ function toggleTheme() {
   }
 }
 
+function toggleSound() {
+  const root = document.documentElement;
+  const next = root.dataset.sound === "off" ? "on" : "off";
+  root.dataset.sound = next;
+  try {
+    localStorage.setItem("sound", next);
+  } catch {
+    // See toggleTheme.
+  }
+  // Lets the scene cut off anything that is still playing.
+  window.dispatchEvent(new Event("soundchange"));
+}
+
 export default function Home({ sections }: { sections: Record<SectionId, ReactNode> }) {
   const hash = useSyncExternalStore(
     subscribeHash,
@@ -115,6 +128,16 @@ export default function Home({ sections }: { sections: Record<SectionId, ReactNo
               {s.label}
             </a>
           ))}
+          <button type="button" className="theme-toggle sound-toggle" onClick={toggleSound} aria-label="Turn sound on or off">
+            <svg className="icon-sound-on" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4z" fill="currentColor" />
+              <path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+            <svg className="icon-sound-off" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4z" fill="currentColor" />
+              <path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+          </button>
           <button type="button" className="theme-toggle" onClick={toggleTheme} aria-label="Switch between light and dark mode">
             <svg className="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="4.5" fill="currentColor" />

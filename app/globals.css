@@ -296,6 +296,16 @@ button:focus-visible {
   height: 20px;
 }
 
+/* The speaker shows the current state: waves when on, a cross when off. */
+.icon-sound-off,
+:root[data-sound="off"] .icon-sound-on {
+  display: none;
+}
+
+:root[data-sound="off"] .icon-sound-off {
+  display: block;
+}
+
 /* Show the icon for the mode you would switch to. */
 .icon-moon,
 :root[data-theme="light"] .icon-sun {
@@ -685,7 +695,7 @@ button:focus-visible {
     left: 0;
     right: 0;
     justify-content: center;
-    gap: 4px 18px;
+    gap: 4px 13px;
     font-size: 15px;
   }
   .intro {
