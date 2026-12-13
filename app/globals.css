@@ -141,7 +141,10 @@ button:focus-visible {
   transition: fill 0.3s ease, stroke 0.3s ease;
 }
 
-:root[data-theme="light"] .stars {
+/* Sun by day, crescent moon and stars by night. */
+:root[data-theme="light"] .stars,
+:root[data-theme="light"] .moon,
+:root:not([data-theme="light"]) .sun {
   display: none;
 }
 
