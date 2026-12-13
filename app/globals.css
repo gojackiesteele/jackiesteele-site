@@ -329,8 +329,80 @@ button:focus-visible {
   border-radius: 20px;
 }
 
-.scene-caption {
+.scene-frame {
+  container-type: inline-size;
+}
+
+.label-art path {
+  stroke: #f5eff2;
+  stroke-width: 1.6;
+  fill: none;
+}
+
+.label-art circle {
+  fill: #c0508a;
+  stroke: #f5eff2;
+  stroke-width: 3;
+}
+
+.scene-label {
+  position: absolute;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  background: #f5eff2;
+  color: #1c2b4b;
+  border: 2px solid #1c2b4b;
+  box-shadow: 0 3px 0 #1c2b4b;
+  border-radius: 999px;
+  padding: 0.35em 0.95em;
+  font-weight: 600;
+  font-size: clamp(11px, 2.5cqw, 16px);
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.scene-label:hover {
+  background: #ffffff;
+  transform: translate(-50%, calc(-50% - 2px));
+}
+
+.scene-foot {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  justify-content: space-between;
   margin-top: 12px;
+}
+
+.label-toggle {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 0;
+  background: transparent;
+  color: var(--soft);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  padding: 2px 0;
+}
+
+.label-toggle:hover {
+  color: var(--accent);
+}
+
+.label-toggle svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.scene-caption {
   font-size: 15px;
   color: var(--soft);
   min-height: 48px;
@@ -685,8 +757,13 @@ button:focus-visible {
   .scene-frame {
     border-radius: 90px 16px 16px 16px;
   }
-  .scene-caption {
+  .scene-foot {
     margin-top: 8px;
+  }
+  .label-toggle {
+    font-size: 14px;
+  }
+  .scene-caption {
     font-size: 14px;
     min-height: 44px;
   }

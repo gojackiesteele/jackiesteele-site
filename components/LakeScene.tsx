@@ -11,7 +11,7 @@ export type SectionId = "about" | "work" | "gallery" | "contact";
 type Moment = "intro" | "tremolo" | "wail" | "bike";
 
 const CAPTIONS: Record<Moment, { text: string; to?: SectionId; link?: string }> = {
-  intro: { text: "Tap a loon, the bike or the skyline (sound on)." },
+  intro: { text: "Tap the loons and the bike for sound." },
   tremolo: {
     text: "The tremolo: the laughing call, and what I'm known for.",
     to: "about",
@@ -29,6 +29,14 @@ const CAPTIONS: Record<Moment, { text: string; to?: SectionId; link?: string }> 
   },
 };
 
+// Labels that point at each tappable spot. Coordinates are in the scene's 640 x 400 drawing units.
+const LABELS: { to: SectionId; text: string; dot: [number, number]; pill: [number, number] }[] = [
+  { to: "work", text: "Work", dot: [162, 138], pill: [286, 66] },
+  { to: "about", text: "About me", dot: [176, 282], pill: [84, 366] },
+  { to: "gallery", text: "Gallery", dot: [430, 301], pill: [398, 190] },
+  { to: "contact", text: "Contact", dot: [548, 226], pill: [572, 298] },
+];
+
 // Fixed positions so the weather looks the same on the server and in the browser.
 const FLAKES = Array.from({ length: 36 }, (_, i) => ({
   x: (i * 97) % 640,
@@ -40,6 +48,7 @@ export default function LakeScene({ sky }: { sky: Sky }) {
   const audio = useRef<AudioContext | null>(null);
   const tremoloClip = useRef<HTMLAudioElement | null>(null);
   const [moment, setMoment] = useState<Moment>("intro");
+  const [labels, setLabels] = useState(true);
   const [bigWide, setBigWide] = useState(false);
   const [smallWide, setSmallWide] = useState(false);
 
@@ -219,12 +228,34 @@ export default function LakeScene({ sky }: { sky: Sky }) {
               ))}
             </g>
           )}
+          {labels && (
+            <g className="label-art">
+              {LABELS.map((l) => (
+                <g key={l.to}>
+                  <path d={`M${l.dot[0]} ${l.dot[1]} L${l.pill[0]} ${l.pill[1]}`} />
+                  <circle cx={l.dot[0]} cy={l.dot[1]} r="6.5" />
+                </g>
+              ))}
+            </g>
+          )}
         </svg>
         <a className="hotspot hotspot-skyline" href="#work" aria-label="Open Work" />
         <button type="button" className="hotspot hotspot-loon" onClick={onBigLoon} aria-label="Play the loon's tremolo call" />
         <button type="button" className="hotspot hotspot-loon-small" onClick={onSmallLoon} aria-label="Play the loon's wail call" />
         <button type="button" className="hotspot hotspot-bike" onClick={onBike} aria-label="Spin the bike's freewheel" />
+        {labels &&
+          LABELS.map((l) => (
+            <a
+              key={l.to}
+              href={`#${l.to}`}
+              className="scene-label"
+              style={{ left: `${(l.pill[0] / 640) * 100}%`, top: `${(l.pill[1] / 400) * 100}%` }}
+            >
+              {l.text}
+            </a>
+          ))}
       </div>
+      <div className="scene-foot">
       <p className="scene-caption" aria-live="polite">
         {caption.text}{" "}
         {caption.to && (
@@ -233,6 +264,15 @@ export default function LakeScene({ sky }: { sky: Sky }) {
           </a>
         )}
       </p>
+        <button type="button" className="label-toggle" onClick={() => setLabels(!labels)} aria-pressed={labels}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" />
+            <circle cx="12" cy="12" r="2.8" />
+            {labels && <path d="M4 3l16 18" />}
+          </svg>
+          {labels ? "Hide labels" : "Show labels"}
+        </button>
+      </div>
     </div>
   );
 }
