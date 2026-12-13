@@ -1,7 +1,7 @@
 "use client";
 
 import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import LakeScene, { type SectionId, type Sky } from "./LakeScene";
+import LakeScene, { CAPTIONS, type Caption, type SectionId, type Sky } from "./LakeScene";
 
 const SECTIONS: { id: SectionId; label: string }[] = [
   { id: "about", label: "About" },
@@ -59,6 +59,8 @@ export default function Home({ sections }: { sections: Record<SectionId, ReactNo
   );
   const open = SECTIONS.find((s) => s.id === hash)?.id ?? null;
   const panel = useRef<HTMLDivElement>(null);
+  const [labels, setLabels] = useState(true);
+  const [caption, setCaption] = useState<Caption>(CAPTIONS.intro);
   const [weather, setWeather] = useState<{ temp: number; label: string; sky: Sky } | null>(null);
 
   useEffect(() => {
@@ -96,12 +98,18 @@ export default function Home({ sections }: { sections: Record<SectionId, ReactNo
 
   return (
     <div className="home">
-      <nav className="nav wrap">
-        <a href="#" className="brand" onClick={(e) => { e.preventDefault(); closeSection(); }}>
-          <span className="brand-dot" />
-          jackie steele
-        </a>
-        <div className="nav-links">
+      <main className="stage">
+        <LakeScene sky={weather?.sky ?? "clear"} labels={labels} onCaption={setCaption} />
+
+        <div className="intro">
+          <h1>Hi, I&apos;m Jackie.</h1>
+          <p>
+            AI Solutions Engineer in Minneapolis. I help teams put GenAI and agentic automation to
+            work, ride long miles, and keep one ear out for loons.
+          </p>
+        </div>
+
+        <nav className="nav">
           {SECTIONS.map((s) => (
             <a key={s.id} href={`#${s.id}`} aria-current={open === s.id ? "page" : undefined}>
               {s.label}
@@ -116,33 +124,38 @@ export default function Home({ sections }: { sections: Record<SectionId, ReactNo
               <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor" />
             </svg>
           </button>
-        </div>
-      </nav>
-
-      <main className="hero wrap">
-        <div className="hero-text">
-          <p className="weather">
-            <span className="weather-dot" />
-            Minneapolis
-            {weather && (
-              <>
-                {" · "}
-                {weather.temp}°F
-                {weather.label && ` · ${weather.label}`}
-              </>
-            )}
-          </p>
-          <h1>Hi, I&apos;m Jackie.</h1>
-          <p className="hero-line">
-            AI Solutions Engineer in Minneapolis. I help teams put GenAI and agentic automation to
-            work, ride long miles, and keep one ear out for loons.
-          </p>
-          <a href="#contact" className="button">
-            Say hello
-          </a>
-        </div>
-        <LakeScene sky={weather?.sky ?? "clear"} />
+        </nav>
       </main>
+
+      <footer className="bar">
+        <p className="weather">
+          <span className="weather-dot" />
+          Minneapolis, MN
+          {weather && (
+            <>
+              {" · "}
+              {weather.temp}°F
+              {weather.label && ` · ${weather.label}`}
+            </>
+          )}
+        </p>
+        <p className="scene-caption" aria-live="polite">
+          {caption.text}{" "}
+          {caption.to && (
+            <a href={`#${caption.to}`} className="caption-link">
+              {caption.link} →
+            </a>
+          )}
+        </p>
+        <button type="button" className="label-toggle" onClick={() => setLabels(!labels)} aria-pressed={labels}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" />
+            <circle cx="12" cy="12" r="2.8" />
+            {labels && <path d="M4 3l16 18" />}
+          </svg>
+          {labels ? "Hide labels" : "Show labels"}
+        </button>
+      </footer>
 
       {open && (
         <div className="modal" onClick={closeSection}>

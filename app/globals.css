@@ -102,55 +102,172 @@ button:focus-visible {
   outline-offset: 3px;
 }
 
-/* Home screen: one view, no scrolling needed */
+/* Home screen: the scene fills the whole view */
 .home {
-  min-height: 100vh;
-  min-height: 100dvh;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 340px;
   display: flex;
   flex-direction: column;
 }
 
-.nav {
-  padding-block: 18px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 28px;
-  align-items: center;
-  justify-content: space-between;
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--sky);
+  container-type: size;
+  /* One drawing unit of the scene, in screen pixels. The art is fitted to the bottom centre. */
+  --u: min(calc(100cqw / 560), calc(100cqh / 510));
+  transition: background-color 0.3s ease;
 }
 
-.brand {
-  color: var(--heading);
-  text-decoration: none;
+.scene {
+  position: absolute;
+  inset: 0;
+}
+
+.scene svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.scene svg rect,
+.scene svg path,
+.scene svg ellipse {
+  transition: fill 0.3s ease, stroke 0.3s ease;
+}
+
+:root[data-theme="light"] .stars {
+  display: none;
+}
+
+.ripple {
+  transition: rx 0.6s ease-out, ry 0.6s ease-out;
+}
+
+.clouds path {
+  fill: var(--cloud);
+  opacity: 0.92;
+}
+
+.snow circle {
+  fill: #ffffff;
+  opacity: 0.9;
+  animation: fall 7s linear infinite;
+}
+
+.rain path {
+  stroke: #cfdcf0;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  opacity: 0.7;
+  animation: fall 1.6s linear infinite;
+}
+
+@keyframes fall {
+  to {
+    transform: translate(-40px, 560px);
+  }
+}
+
+/* Things placed on the scene use drawing units: --x/--y from the art's top-left corner. */
+.hotspot,
+.scene-label {
+  position: absolute;
+  left: calc(50cqw + (var(--x) - 330) * var(--u));
+  top: calc(100cqh - (400 - var(--y)) * var(--u));
+}
+
+.hotspot {
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  background: transparent;
+  border: 0;
+  border-radius: 24px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.label-art path {
+  stroke: #f5eff2;
+  stroke-width: 1.6;
+  fill: none;
+}
+
+.label-art circle {
+  fill: #c0508a;
+  stroke: #f5eff2;
+  stroke-width: 3;
+}
+
+.scene-label {
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  background: #f5eff2;
+  color: #1c2b4b;
+  border: 2px solid #1c2b4b;
+  box-shadow: 0 3px 0 #1c2b4b;
+  border-radius: 999px;
+  padding: 0.35em 0.95em;
   font-weight: 600;
-  font-size: 21px;
-  display: flex;
-  gap: 10px;
-  align-items: center;
+  font-size: clamp(12px, calc(var(--u) * 11), 18px);
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
-.brand-dot {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--mauve);
+.scene-label:hover {
+  background: #ffffff;
+  transform: translate(-50%, calc(-50% - 2px));
 }
 
-.nav-links {
+.intro {
+  position: absolute;
+  z-index: 3;
+  top: clamp(16px, 4vh, 36px);
+  left: clamp(20px, 4vw, 56px);
+  max-width: min(440px, calc(100% - 40px));
+  pointer-events: none;
+}
+
+.intro h1 {
+  font-weight: 600;
+  font-size: clamp(30px, 7.5vh, 60px);
+  line-height: 1.05;
+  color: var(--heading);
+  margin-bottom: clamp(6px, 1.6vh, 14px);
+}
+
+.intro p {
+  font-size: clamp(14px, 2.5vh, 19px);
+  line-height: 1.45;
+  color: var(--text);
+  max-width: 34ch;
+}
+
+.nav {
+  position: absolute;
+  z-index: 4;
+  top: clamp(12px, 3vh, 30px);
+  right: clamp(16px, 4vw, 56px);
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 4px 24px;
+  gap: 6px 22px;
   font-size: 16px;
+  font-weight: 500;
 }
 
-.nav-links a {
+.nav a {
   text-decoration: none;
   padding: 10px 0;
 }
 
-.nav-links a:hover,
-.nav-links a[aria-current="page"] {
+.nav a:hover,
+.nav a[aria-current="page"] {
   color: var(--accent);
 }
 
@@ -158,7 +275,7 @@ button:focus-visible {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  border: 1px solid var(--line);
+  border: 1.5px solid currentColor;
   background: transparent;
   color: var(--text);
   cursor: pointer;
@@ -168,7 +285,6 @@ button:focus-visible {
 }
 
 .theme-toggle:hover {
-  border-color: var(--accent);
   color: var(--accent);
 }
 
@@ -187,29 +303,25 @@ button:focus-visible {
   display: block;
 }
 
-.hero {
-  flex: 1;
-  padding-block: 8px 28px;
+.bar {
+  flex: 0 0 auto;
   display: flex;
   flex-wrap: wrap;
-  gap: 24px 48px;
   align-items: center;
-  justify-content: center;
-}
-
-.hero-text {
-  flex: 1 1 320px;
+  justify-content: space-between;
+  gap: 2px 24px;
+  padding: 10px clamp(16px, 4vw, 56px);
+  background: var(--bg);
+  color: var(--soft);
+  font-size: 15px;
 }
 
 .weather {
   display: flex;
   align-items: center;
   gap: 9px;
-  font-size: 15px;
   font-weight: 500;
-  color: var(--soft);
-  margin-bottom: 14px;
-  min-height: 24px;
+  white-space: nowrap;
 }
 
 .weather-dot {
@@ -219,160 +331,15 @@ button:focus-visible {
   background: #e2a93b;
 }
 
-.hero-text h1 {
+.scene-caption {
+  flex: 1 1 300px;
+  text-align: center;
+}
+
+.caption-link {
+  color: var(--accent);
   font-weight: 600;
-  font-size: 52px;
-  line-height: 1.05;
-  color: var(--heading);
-  margin-bottom: 18px;
-}
-
-.hero-line {
-  font-size: 19px;
-  max-width: 32ch;
-  color: var(--soft);
-  margin-bottom: 26px;
-}
-
-.scene {
-  flex: 1 1 520px;
-  /* Never taller than the screen allows, so the home view fits without scrolling. */
-  max-width: min(720px, calc((100dvh - 210px) * 1.6));
-}
-
-.scene-frame {
-  position: relative;
-  aspect-ratio: 640 / 400;
-  border-radius: 200px 24px 24px 24px;
-  overflow: hidden;
-}
-
-.scene-frame svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.scene-frame svg rect,
-.scene-frame svg path,
-.scene-frame svg ellipse {
-  transition: fill 0.3s ease, stroke 0.3s ease;
-}
-
-.ripple {
-  transition: rx 0.6s ease-out, ry 0.6s ease-out;
-}
-
-.clouds path {
-  fill: var(--cloud);
-  opacity: 0.92;
-}
-
-.snow circle {
-  fill: #ffffff;
-  opacity: 0.9;
-  animation: fall 6s linear infinite;
-}
-
-.rain path {
-  stroke: #cfdcf0;
-  stroke-width: 1.4;
-  stroke-linecap: round;
-  opacity: 0.7;
-  animation: fall 1.5s linear infinite;
-}
-
-@keyframes fall {
-  to {
-    transform: translate(-30px, 420px);
-  }
-}
-
-.hotspot {
-  position: absolute;
-  background: transparent;
-  border: 0;
-  cursor: pointer;
-  padding: 0;
-}
-
-.hotspot-skyline {
-  left: 5%;
-  top: 22%;
-  width: 39%;
-  height: 28%;
-  border-radius: 20px;
-}
-
-.hotspot-loon {
-  left: 10%;
-  top: 50%;
-  width: 33.5%;
-  height: 31%;
-  border-radius: 40px;
-}
-
-.hotspot-loon-small {
-  left: 76.5%;
-  top: 44.5%;
-  width: 19%;
-  height: 14.5%;
-  border-radius: 20px;
-}
-
-.hotspot-bike {
-  left: 46%;
-  top: 59%;
-  width: 43%;
-  height: 40.5%;
-  border-radius: 20px;
-}
-
-.scene-frame {
-  container-type: inline-size;
-}
-
-.label-art path {
-  stroke: #f5eff2;
-  stroke-width: 1.6;
-  fill: none;
-}
-
-.label-art circle {
-  fill: #c0508a;
-  stroke: #f5eff2;
-  stroke-width: 3;
-}
-
-.scene-label {
-  position: absolute;
-  z-index: 2;
-  transform: translate(-50%, -50%);
-  background: #f5eff2;
-  color: #1c2b4b;
-  border: 2px solid #1c2b4b;
-  box-shadow: 0 3px 0 #1c2b4b;
-  border-radius: 999px;
-  padding: 0.35em 0.95em;
-  font-weight: 600;
-  font-size: clamp(11px, 2.5cqw, 16px);
-  line-height: 1.2;
-  text-decoration: none;
   white-space: nowrap;
-}
-
-.scene-label:hover {
-  background: #ffffff;
-  transform: translate(-50%, calc(-50% - 2px));
-}
-
-.scene-foot {
-  display: flex;
-  gap: 16px;
-  align-items: flex-start;
-  justify-content: space-between;
-  margin-top: 12px;
 }
 
 .label-toggle {
@@ -382,11 +349,10 @@ button:focus-visible {
   gap: 7px;
   border: 0;
   background: transparent;
-  color: var(--soft);
+  color: inherit;
   font: inherit;
-  font-size: 15px;
   cursor: pointer;
-  padding: 2px 0;
+  padding: 4px 0;
 }
 
 .label-toggle:hover {
@@ -400,18 +366,6 @@ button:focus-visible {
   stroke: currentColor;
   stroke-width: 1.8;
   stroke-linecap: round;
-}
-
-.scene-caption {
-  font-size: 15px;
-  color: var(--soft);
-  min-height: 48px;
-}
-
-.caption-link {
-  color: var(--accent);
-  font-weight: 600;
-  white-space: nowrap;
 }
 
 /* Pop-up sections */
@@ -725,47 +679,33 @@ button:focus-visible {
     font-size: 31px;
   }
   .nav {
-    padding-block: 10px 4px;
-  }
-  .nav-links {
-    gap: 2px 18px;
+    left: 0;
+    right: 0;
+    justify-content: center;
+    gap: 4px 18px;
     font-size: 15px;
   }
-  .hero {
-    padding-block: 4px 16px;
-    gap: 18px;
+  .intro {
+    top: 64px;
   }
-  .weather {
-    margin-bottom: 8px;
+  .intro h1 {
+    font-size: clamp(30px, 6vh, 46px);
   }
-  .hero-text h1 {
-    font-size: 38px;
-    margin-bottom: 10px;
+  .intro p {
+    font-size: clamp(14px, 2.2vh, 17px);
   }
-  .hero-line {
-    font-size: 17px;
-    max-width: none;
-    margin-bottom: 16px;
+  .bar {
+    font-size: 13.5px;
+    padding-block: 8px;
+  }
+  .scene-caption {
+    order: -1;
+    flex-basis: 100%;
+    text-align: left;
+    min-height: 2.9em;
   }
   .button {
     padding: 11px 22px;
-  }
-  .scene {
-    flex-basis: 100%;
-    max-width: none;
-  }
-  .scene-frame {
-    border-radius: 90px 16px 16px 16px;
-  }
-  .scene-foot {
-    margin-top: 8px;
-  }
-  .label-toggle {
-    font-size: 14px;
-  }
-  .scene-caption {
-    font-size: 14px;
-    min-height: 44px;
   }
   .modal {
     padding: 10px;
@@ -782,7 +722,7 @@ button:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .ripple,
   body,
-  .scene-frame svg * {
+  .scene svg * {
     transition: none !important;
   }
   .modal,
