@@ -145,7 +145,7 @@ export default function LakeScene() {
     setCaption(BIKE_TEXT);
   }
 
-  const r = bigWide ? 50 : 30;
+  const r = bigWide ? 44 : 26;
   const r2 = smallWide ? 26 : 15;
 
   return (
@@ -157,10 +157,10 @@ export default function LakeScene() {
           aria-label="Two common loons with black and white checkered backs float on a lake at dusk in front of the Minneapolis skyline, beside a paved path with a white road bike"
         >
           <g dangerouslySetInnerHTML={{ __html: lakeBack }} />
-          <ellipse className="ripple" cx="232" cy="304" rx={r} ry={r / 5} fill="none" stroke="#c99bb8" strokeWidth="1.5" opacity=".6" />
-          <ellipse className="ripple" cx="232" cy="304" rx={r * 1.7} ry={r / 3} fill="none" stroke="#c99bb8" strokeWidth="1" opacity=".35" />
-          <ellipse className="ripple" cx="540" cy="251" rx={r2} ry={r2 / 5} fill="none" stroke="#c99bb8" strokeWidth="1.2" opacity=".6" />
-          <ellipse className="ripple" cx="540" cy="251" rx={r2 * 1.7} ry={r2 / 3} fill="none" stroke="#c99bb8" strokeWidth="0.8" opacity=".35" />
+          <ellipse className="ripple" cx="160" cy="304" rx={r} ry={r / 5} fill="none" stroke="#c99bb8" strokeWidth="1.5" opacity=".6" />
+          <ellipse className="ripple" cx="160" cy="304" rx={r * 1.7} ry={r / 3} fill="none" stroke="#c99bb8" strokeWidth="1" opacity=".35" />
+          <ellipse className="ripple" cx="555" cy="237" rx={r2} ry={r2 / 5} fill="none" stroke="#c99bb8" strokeWidth="1.2" opacity=".6" />
+          <ellipse className="ripple" cx="555" cy="237" rx={r2 * 1.7} ry={r2 / 3} fill="none" stroke="#c99bb8" strokeWidth="0.8" opacity=".35" />
           <g dangerouslySetInnerHTML={{ __html: lakeFront }} />
         </svg>
         <button type="button" className="hotspot hotspot-loon" onClick={onBigLoon} aria-label="Play the loon's tremolo call" />
