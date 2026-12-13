@@ -1,6 +1,6 @@
 import Image from "next/image";
 import LakeScene from "@/components/LakeScene";
-import { photos } from "@/components/photos";
+import Gallery from "@/components/Gallery";
 
 const EMAIL = "gojackiesteele@gmail.com";
 
@@ -134,19 +134,7 @@ export default function Home() {
         <div className="wrap gallery">
           <h2>Gallery</h2>
           <p>Rides, lakes and life outside of work.</p>
-          <div className="grid">
-            {photos.map((p) => (
-              <div key={p.src} className="tile">
-                <Image
-                  src={p.src}
-                  alt={p.alt}
-                  fill
-                  sizes="(min-width: 1000px) 190px, 33vw"
-                  style={{ objectFit: "cover", objectPosition: p.position }}
-                />
-              </div>
-            ))}
-          </div>
+          <Gallery />
         </div>
       </section>
 

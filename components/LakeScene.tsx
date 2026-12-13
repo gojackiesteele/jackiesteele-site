@@ -6,16 +6,16 @@ import { lakeBack, lakeFront } from "./lakeArt";
 type AudioWindow = Window & { webkitAudioContext?: typeof AudioContext };
 
 const TREMOLO_TEXT =
-  "The tremolo: the laughing call, and what I'm known for. Tap again for the wail.";
+  "The tremolo: the laughing call, and what I'm known for. Tap the little loon for the wail.";
 const WAIL_TEXT =
-  'The wail: a long "where are you?" across the water at dusk. Tap again for the tremolo.';
+  'The wail: a long "where are you?" across the water at dusk. Tap the big loon for the tremolo.';
 const BIKE_TEXT = "Coasting on the lake path. That buzz is the freewheel.";
 
 export default function LakeScene() {
   const audio = useRef<AudioContext | null>(null);
-  const [caption, setCaption] = useState("Tap the loon or the bike (sound on).");
-  const [tremoloNext, setTremoloNext] = useState(true);
-  const [wide, setWide] = useState(false);
+  const [caption, setCaption] = useState("Tap a loon or the bike (sound on).");
+  const [bigWide, setBigWide] = useState(false);
+  const [smallWide, setSmallWide] = useState(false);
 
   function ctx(): AudioContext | null {
     const Ctor = window.AudioContext ?? (window as AudioWindow).webkitAudioContext;
@@ -116,28 +116,37 @@ export default function LakeScene() {
     }
   }
 
-  function onLoon() {
+  function onBigLoon() {
     try {
-      if (tremoloNext) playTremolo();
-      else playWail();
+      playTremolo();
     } catch {
       // Sound is a bonus; the caption still updates if audio is unavailable.
     }
-    setCaption(tremoloNext ? TREMOLO_TEXT : WAIL_TEXT);
-    setTremoloNext(!tremoloNext);
-    setWide(!wide);
+    setCaption(TREMOLO_TEXT);
+    setBigWide(!bigWide);
+  }
+
+  function onSmallLoon() {
+    try {
+      playWail();
+    } catch {
+      // See onBigLoon.
+    }
+    setCaption(WAIL_TEXT);
+    setSmallWide(!smallWide);
   }
 
   function onBike() {
     try {
       playFreewheel();
     } catch {
-      // See onLoon.
+      // See onBigLoon.
     }
     setCaption(BIKE_TEXT);
   }
 
-  const r = wide ? 60 : 34;
+  const r = bigWide ? 50 : 30;
+  const r2 = smallWide ? 26 : 15;
 
   return (
     <div className="scene">
@@ -145,14 +154,17 @@ export default function LakeScene() {
         <svg
           viewBox="0 0 640 400"
           role="img"
-          aria-label="A common loon with a black and white checkered back floats on a lake at dusk, beside a paved path with a white road bike"
+          aria-label="Two common loons with black and white checkered backs float on a lake at dusk in front of the Minneapolis skyline, beside a paved path with a white road bike"
         >
           <g dangerouslySetInnerHTML={{ __html: lakeBack }} />
-          <ellipse className="ripple" cx="250" cy="284" rx={r} ry={r / 5} fill="none" stroke="#c99bb8" strokeWidth="1.5" opacity=".6" />
-          <ellipse className="ripple" cx="250" cy="284" rx={r * 1.7} ry={r / 3} fill="none" stroke="#c99bb8" strokeWidth="1" opacity=".35" />
+          <ellipse className="ripple" cx="232" cy="304" rx={r} ry={r / 5} fill="none" stroke="#c99bb8" strokeWidth="1.5" opacity=".6" />
+          <ellipse className="ripple" cx="232" cy="304" rx={r * 1.7} ry={r / 3} fill="none" stroke="#c99bb8" strokeWidth="1" opacity=".35" />
+          <ellipse className="ripple" cx="540" cy="251" rx={r2} ry={r2 / 5} fill="none" stroke="#c99bb8" strokeWidth="1.2" opacity=".6" />
+          <ellipse className="ripple" cx="540" cy="251" rx={r2 * 1.7} ry={r2 / 3} fill="none" stroke="#c99bb8" strokeWidth="0.8" opacity=".35" />
           <g dangerouslySetInnerHTML={{ __html: lakeFront }} />
         </svg>
-        <button type="button" className="hotspot hotspot-loon" onClick={onLoon} aria-label="Play a loon call" />
+        <button type="button" className="hotspot hotspot-loon" onClick={onBigLoon} aria-label="Play the loon's tremolo call" />
+        <button type="button" className="hotspot hotspot-loon-small" onClick={onSmallLoon} aria-label="Play the loon's wail call" />
         <button type="button" className="hotspot hotspot-bike" onClick={onBike} aria-label="Spin the bike's freewheel" />
       </div>
       <p className="scene-caption" aria-live="polite">{caption}</p>
