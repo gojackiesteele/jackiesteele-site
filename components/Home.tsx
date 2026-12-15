@@ -117,8 +117,8 @@ export default function Home({ sections }: { sections: Record<SectionId, ReactNo
         <div className="intro">
           <h1>Hi, I&apos;m Jackie.</h1>
           <p>
-            AI Solutions Engineer in Minneapolis. I help teams put GenAI and agentic automation to
-            work, ride long miles, and keep one ear out for loons.
+            AI Solutions Engineer in Minneapolis. I help teams put agents to work, ride long miles,
+            and keep one ear out for loons.
           </p>
         </div>
 

@@ -5,7 +5,7 @@ import "./globals.css";
 const jost = Jost({ subsets: ["latin"], display: "swap" });
 
 const description =
-  "AI Solutions Engineer in Minneapolis. GenAI and agentic automation, long bike rides, and loons.";
+  "AI Solutions Engineer in Minneapolis. Putting agents to work, long bike rides, and loons.";
 
 const themeScript =
   "try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;if(localStorage.getItem('sound')==='off')document.documentElement.dataset.sound='off'}catch(e){}";
