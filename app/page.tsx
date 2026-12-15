@@ -19,8 +19,8 @@ const jobs = [
   {
     when: "2026 to now",
     role: "AI Solutions Engineer · Stitch Fix",
-    desc: "Partner with business teams to find where GenAI and agentic automation can solve real operational problems, build the solutions with them, and coach them to run it on their own.",
-    tags: ["GenAI", "Agentic automation", "Enablement"],
+    desc: "Partner with business teams to find where agentic automation can solve real operational problems, build the solutions with them, and coach them to run it on their own.",
+    tags: ["Agentic automation", "Enablement"],
   },
   {
     when: "2025 to 2026",
