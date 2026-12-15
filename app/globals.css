@@ -316,6 +316,7 @@ button:focus-visible {
 .city,
 .loon-big,
 .loon-small,
+.dogs,
 .bike {
   transition: filter 0.25s ease;
 }
@@ -324,6 +325,7 @@ button:focus-visible {
   .scene:has(.hot-city:hover) .city,
   .scene:has(.hot-big:hover) .loon-big,
   .scene:has(.hot-small:hover) .loon-small,
+  .scene:has(.hot-dogs:hover) .dogs,
   .scene:has(.hot-bike:hover) .bike {
     filter: drop-shadow(0 0 5px rgba(255, 246, 220, 0.75)) brightness(1.08);
   }
@@ -332,8 +334,47 @@ button:focus-visible {
 .scene:has(.hot-city:focus-visible) .city,
 .scene:has(.hot-big:focus-visible) .loon-big,
 .scene:has(.hot-small:focus-visible) .loon-small,
+.scene:has(.hot-dogs:focus-visible) .dogs,
 .scene:has(.hot-bike:focus-visible) .bike {
   filter: drop-shadow(0 0 5px rgba(255, 246, 220, 0.75)) brightness(1.08);
+}
+
+/* The dogs tilt their heads toward each other when tapped. */
+.dog-head {
+  transform-box: fill-box;
+  transform-origin: 50% 85%;
+}
+
+.pet-a .dog-hamilton .dog-head {
+  animation: tilt-right-a 1.5s ease-in-out;
+}
+
+.pet-b .dog-hamilton .dog-head {
+  animation: tilt-right-b 1.5s ease-in-out;
+}
+
+.pet-a .dog-skylar .dog-head {
+  animation: tilt-left-a 1.5s ease-in-out 0.12s;
+}
+
+.pet-b .dog-skylar .dog-head {
+  animation: tilt-left-b 1.5s ease-in-out 0.12s;
+}
+
+@keyframes tilt-right-a {
+  20%, 70% { transform: rotate(16deg); }
+}
+
+@keyframes tilt-right-b {
+  20%, 70% { transform: rotate(16deg); }
+}
+
+@keyframes tilt-left-a {
+  20%, 70% { transform: rotate(-16deg); }
+}
+
+@keyframes tilt-left-b {
+  20%, 70% { transform: rotate(-16deg); }
 }
 
 /* Window sparkles on the skyline, one after another. */
@@ -904,6 +945,7 @@ button:focus-visible {
   .shimmer,
   .jaw,
   .wheel,
+  .dog-head,
   .spark {
     animation: none !important;
   }

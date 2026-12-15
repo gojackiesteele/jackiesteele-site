@@ -18,7 +18,7 @@ type Layout = {
   viewBox: string;
   labels: { to: SectionId; text: string; dot: Point; pill: Point }[];
   // Tap areas: x, y, width, height.
-  spots: { skyline: Box; loon: Box; loonSmall: Box; bike: Box };
+  spots: { skyline: Box; loon: Box; loonSmall: Box; bike: Box; dogs: Box };
   ripples: { big: Point; small: Point };
   clouds: string[];
   weather: { centre: number; spread: number; top: number };
@@ -38,6 +38,7 @@ const LAYOUTS: Record<"wide" | "tall", Layout> = {
       loon: [64, 200, 214, 124],
       loonSmall: [490, 178, 120, 60],
       bike: [296, 236, 276, 162],
+      dogs: [194, 318, 100, 80],
     },
     ripples: { big: [160, 304], small: [555, 237] },
     clouds: ["translate(60 -70)", "translate(250 -20) scale(0.8)", "translate(-330 20) scale(0.8)", "translate(520 -40)"],
@@ -47,8 +48,8 @@ const LAYOUTS: Record<"wide" | "tall", Layout> = {
     viewBox: "0 -50 400 450",
     labels: [
       { to: "work", text: "Work", dot: [150, 78], pill: [318, 96] },
-      { to: "about", text: "About me", dot: [95, 236], pill: [60, 296] },
-      { to: "gallery", text: "Gallery", dot: [219, 300], pill: [58, 372] },
+      { to: "about", text: "About me", dot: [95, 236], pill: [60, 286] },
+      { to: "gallery", text: "Gallery", dot: [219, 300], pill: [248, 226] },
       { to: "contact", text: "Contact", dot: [336, 172], pill: [336, 218] },
     ],
     spots: {
@@ -56,6 +57,7 @@ const LAYOUTS: Record<"wide" | "tall", Layout> = {
       loon: [2, 152, 216, 118],
       loonSmall: [274, 128, 122, 64],
       bike: [120, 236, 276, 162],
+      dogs: [4, 306, 116, 92],
     },
     ripples: { big: [100, 254], small: [340, 186] },
     clouds: ["translate(-190 -120)", "translate(-40 -190) scale(0.8)", "translate(40 -60) scale(0.7)"],
@@ -88,6 +90,7 @@ export default function LakeScene({ sky, labels }: { sky: Sky; labels: boolean }
   const [smallCalls, setSmallCalls] = useState(0);
   const [rides, setRides] = useState(0);
   const [sparkles, setSparkles] = useState(0);
+  const [pets, setPets] = useState(0);
   const openWork = useRef<number | undefined>(undefined);
 
   useEffect(() => () => window.clearTimeout(openWork.current), []);
@@ -286,7 +289,7 @@ export default function LakeScene({ sky, labels }: { sky: Sky; labels: boolean }
 
   // Alternating class names restart a CSS animation on every tap.
   const replay = (name: string, count: number) => (count === 0 ? "" : `${name}-${count % 2 ? "a" : "b"}`);
-  const motion = [replay("big", bigCalls), replay("small", smallCalls), replay("ride", rides), replay("city", sparkles)].join(" ");
+  const motion = [replay("big", bigCalls), replay("small", smallCalls), replay("ride", rides), replay("city", sparkles), replay("pet", pets)].join(" ");
   const r = bigCalls % 2 ? 44 : 26;
   const r2 = smallCalls % 2 ? 26 : 15;
 
@@ -303,7 +306,7 @@ export default function LakeScene({ sky, labels }: { sky: Sky; labels: boolean }
               viewBox={l.viewBox}
               preserveAspectRatio="xMidYMax meet"
               role="img"
-              aria-label="Two common loons with black and white checkered backs float on a lake in front of the Minneapolis skyline, beside a paved path with a white road bike"
+              aria-label="Two common loons with black and white checkered backs float on a lake in front of the Minneapolis skyline, beside a paved path with a white road bike and two Boston terriers"
             >
               <g dangerouslySetInnerHTML={{ __html: ART[name].back }} />
               <ellipse className="ripple" cx={bx} cy={by} rx={r} ry={r / 5} fill="none" stroke="var(--ripple)" strokeWidth="1.5" opacity=".6" />
@@ -346,6 +349,7 @@ export default function LakeScene({ sky, labels }: { sky: Sky; labels: boolean }
             <button type="button" className="hotspot hot-city" style={box(l.spots.skyline)} onClick={onSkyline} aria-label="Play a rising chime and open Work" />
             <button type="button" className="hotspot hot-big" style={box(l.spots.loon)} onClick={onBigLoon} aria-label="Play the loon's tremolo call" />
             <button type="button" className="hotspot hot-small" style={box(l.spots.loonSmall)} onClick={onSmallLoon} aria-label="Play the loon's wail call" />
+            <button type="button" className="hotspot hot-dogs" style={box(l.spots.dogs)} onClick={() => setPets(pets + 1)} aria-label="Say hi to Hamilton and Skylar, Jackie's dogs" />
             <button type="button" className="hotspot hot-bike" style={box(l.spots.bike)} onClick={onBike} aria-label="Spin the bike's freewheel" />
             {labels &&
               l.labels.map((label) => (
