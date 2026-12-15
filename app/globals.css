@@ -344,17 +344,6 @@ button:focus-visible {
   background: #e2a93b;
 }
 
-.scene-caption {
-  flex: 1 1 300px;
-  text-align: center;
-}
-
-.caption-link {
-  color: var(--accent);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
 .label-toggle {
   flex: 0 0 auto;
   display: inline-flex;
@@ -710,12 +699,6 @@ button:focus-visible {
   .bar {
     font-size: 13.5px;
     padding-block: 8px;
-  }
-  .scene-caption {
-    order: -1;
-    flex-basis: 100%;
-    text-align: left;
-    min-height: 2.9em;
   }
   .button {
     padding: 11px 22px;

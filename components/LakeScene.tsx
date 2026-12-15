@@ -8,29 +8,6 @@ type AudioWindow = Window & { webkitAudioContext?: typeof AudioContext };
 export type Sky = "clear" | "cloud" | "rain" | "snow";
 export type SectionId = "about" | "work" | "gallery" | "contact";
 
-type Moment = "intro" | "tremolo" | "wail" | "bike";
-
-export type Caption = { text: string; to?: SectionId; link?: string };
-
-export const CAPTIONS: Record<Moment, Caption> = {
-  intro: { text: "Tap the loons, the bike and the skyline for sound." },
-  tremolo: {
-    text: "The tremolo: the laughing call, and what I'm known for.",
-    to: "about",
-    link: "More about me",
-  },
-  wail: {
-    text: 'The wail: a long "where are you?" across the water.',
-    to: "contact",
-    link: "Come find me",
-  },
-  bike: {
-    text: "Coasting on the lake path. That buzz is the freewheel.",
-    to: "gallery",
-    link: "See the gallery",
-  },
-};
-
 // Labels that point at each tappable spot. Coordinates are in the scene's drawing units
 // (the original art is 640 wide by 400 tall; the sky continues above it).
 const LABELS: { to: SectionId; text: string; dot: [number, number]; pill: [number, number] }[] = [
@@ -60,15 +37,7 @@ const FLAKES = Array.from({ length: 36 }, (_, i) => ({
 }));
 const FLAKE_SPREAD = 2.6; // spreads the weather across wide screens
 
-export default function LakeScene({
-  sky,
-  labels,
-  onCaption,
-}: {
-  sky: Sky;
-  labels: boolean;
-  onCaption: (caption: Caption) => void;
-}) {
+export default function LakeScene({ sky, labels }: { sky: Sky; labels: boolean }) {
   const audio = useRef<AudioContext | null>(null);
   const tremoloClip = useRef<HTMLAudioElement | null>(null);
   const [bigWide, setBigWide] = useState(false);
@@ -223,14 +192,13 @@ export default function LakeScene({
           try {
             playTremolo();
           } catch {
-            // Sound is a bonus; the caption still updates if audio is unavailable.
+            // Sound is a bonus; the scene works the same if audio is unavailable.
           }
         });
       } catch {
-        // Sound is a bonus; the caption still updates if audio is unavailable.
+        // Sound is a bonus; the scene works the same if audio is unavailable.
       }
     }
-    onCaption(CAPTIONS.tremolo);
     setBigWide(!bigWide);
   }
 
@@ -240,7 +208,6 @@ export default function LakeScene({
     } catch {
       // See onBigLoon.
     }
-    onCaption(CAPTIONS.wail);
     setSmallWide(!smallWide);
   }
 
@@ -259,7 +226,6 @@ export default function LakeScene({
     } catch {
       // See onBigLoon.
     }
-    onCaption(CAPTIONS.bike);
   }
 
   const r = bigWide ? 44 : 26;

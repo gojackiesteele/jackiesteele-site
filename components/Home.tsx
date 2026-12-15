@@ -1,7 +1,7 @@
 "use client";
 
 import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import LakeScene, { CAPTIONS, type Caption, type SectionId, type Sky } from "./LakeScene";
+import LakeScene, { type SectionId, type Sky } from "./LakeScene";
 
 const SECTIONS: { id: SectionId; label: string }[] = [
   { id: "about", label: "About" },
@@ -73,7 +73,6 @@ export default function Home({ sections }: { sections: Record<SectionId, ReactNo
   const open = SECTIONS.find((s) => s.id === hash)?.id ?? null;
   const panel = useRef<HTMLDivElement>(null);
   const [labels, setLabels] = useState(true);
-  const [caption, setCaption] = useState<Caption>(CAPTIONS.intro);
   const [weather, setWeather] = useState<{ temp: number; label: string; sky: Sky } | null>(null);
 
   useEffect(() => {
@@ -112,7 +111,7 @@ export default function Home({ sections }: { sections: Record<SectionId, ReactNo
   return (
     <div className="home">
       <main className="stage">
-        <LakeScene sky={weather?.sky ?? "clear"} labels={labels} onCaption={setCaption} />
+        <LakeScene sky={weather?.sky ?? "clear"} labels={labels} />
 
         <div className="intro">
           <h1>Hi, I&apos;m Jackie.</h1>
@@ -160,14 +159,6 @@ export default function Home({ sections }: { sections: Record<SectionId, ReactNo
               {weather.temp}°F
               {weather.label && ` · ${weather.label}`}
             </>
-          )}
-        </p>
-        <p className="scene-caption" aria-live="polite">
-          {caption.text}{" "}
-          {caption.to && (
-            <a href={`#${caption.to}`} className="caption-link">
-              {caption.link} →
-            </a>
           )}
         </p>
         <button type="button" className="label-toggle" onClick={() => setLabels(!labels)} aria-pressed={labels}>
