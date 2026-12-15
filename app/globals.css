@@ -296,8 +296,7 @@ button:focus-visible {
 
 /* Things placed on the scene use drawing units: --x/--y from the art's top-left corner. */
 .hotspot,
-.scene-label,
-.sound-hint {
+.scene-label {
   position: absolute;
   left: calc(50cqw + (var(--x) - var(--cx)) * var(--u));
   top: calc(100cqh - (400 - var(--y)) * var(--u));
@@ -313,35 +312,55 @@ button:focus-visible {
   padding: 0;
 }
 
-.sound-hint {
-  z-index: 1;
-  transform: translate(-50%, -50%);
-  width: clamp(24px, calc(var(--u) * 18), 30px);
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--mauve);
-  color: var(--navy);
-  box-shadow: 0 0 0 2px #f5eff2;
-  pointer-events: none;
-  animation: hint 2.6s ease-in-out infinite;
+/* No icons on the scene: the thing under the pointer lights up softly instead. */
+.city,
+.loon-big,
+.loon-small,
+.bike {
+  transition: filter 0.25s ease;
 }
 
-.sound-hint svg {
-  width: 62%;
-  height: 62%;
-}
-
-:root[data-sound="off"] .sound-hint {
-  opacity: 0.45;
-  animation: none;
-}
-
-@keyframes hint {
-  50% {
-    box-shadow: 0 0 0 2px #f5eff2, 0 0 0 7px rgba(245, 239, 242, 0.28);
+@media (hover: hover) {
+  .scene:has(.hot-city:hover) .city,
+  .scene:has(.hot-big:hover) .loon-big,
+  .scene:has(.hot-small:hover) .loon-small,
+  .scene:has(.hot-bike:hover) .bike {
+    filter: drop-shadow(0 0 5px rgba(255, 246, 220, 0.75)) brightness(1.08);
   }
+}
+
+.scene:has(.hot-city:focus-visible) .city,
+.scene:has(.hot-big:focus-visible) .loon-big,
+.scene:has(.hot-small:focus-visible) .loon-small,
+.scene:has(.hot-bike:focus-visible) .bike {
+  filter: drop-shadow(0 0 5px rgba(255, 246, 220, 0.75)) brightness(1.08);
+}
+
+/* Window sparkles on the skyline, one after another. */
+.spark {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.city-a .spark {
+  animation: spark-a 0.6s ease-out var(--d) both;
+}
+
+.city-b .spark {
+  animation: spark-b 0.6s ease-out var(--d) both;
+}
+
+@keyframes spark-a {
+  0% { opacity: 0; transform: scale(0.2); }
+  40% { opacity: 1; transform: scale(1.2) rotate(20deg); }
+  100% { opacity: 0; transform: scale(0.3) rotate(45deg); }
+}
+
+@keyframes spark-b {
+  0% { opacity: 0; transform: scale(0.2); }
+  40% { opacity: 1; transform: scale(1.2) rotate(20deg); }
+  100% { opacity: 0; transform: scale(0.3) rotate(45deg); }
 }
 
 .label-art path {
@@ -885,7 +904,7 @@ button:focus-visible {
   .shimmer,
   .jaw,
   .wheel,
-  .sound-hint {
+  .spark {
     animation: none !important;
   }
 }

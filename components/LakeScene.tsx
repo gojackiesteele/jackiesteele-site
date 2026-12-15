@@ -19,8 +19,6 @@ type Layout = {
   labels: { to: SectionId; text: string; dot: Point; pill: Point }[];
   // Tap areas: x, y, width, height.
   spots: { skyline: Box; loon: Box; loonSmall: Box; bike: Box };
-  // Little speaker badges marking the things that make a sound.
-  hints: Point[];
   ripples: { big: Point; small: Point };
   clouds: string[];
   weather: { centre: number; spread: number; top: number };
@@ -41,7 +39,6 @@ const LAYOUTS: Record<"wide" | "tall", Layout> = {
       loonSmall: [490, 178, 120, 60],
       bike: [296, 236, 276, 162],
     },
-    hints: [[104, 118], [228, 196], [596, 196], [356, 246]],
     ripples: { big: [160, 304], small: [555, 237] },
     clouds: ["translate(60 -70)", "translate(250 -20) scale(0.8)", "translate(-330 20) scale(0.8)", "translate(520 -40)"],
     weather: { centre: 320, spread: 2.6, top: -130 },
@@ -60,7 +57,6 @@ const LAYOUTS: Record<"wide" | "tall", Layout> = {
       loonSmall: [274, 128, 122, 64],
       bike: [120, 236, 276, 162],
     },
-    hints: [[40, 62], [128, 168], [382, 148], [180, 258]],
     ripples: { big: [100, 254], small: [340, 186] },
     clouds: ["translate(-190 -120)", "translate(-40 -190) scale(0.8)", "translate(40 -60) scale(0.7)"],
     weather: { centre: 200, spread: 1.4, top: -330 },
@@ -91,6 +87,10 @@ export default function LakeScene({ sky, labels }: { sky: Sky; labels: boolean }
   const [bigCalls, setBigCalls] = useState(0);
   const [smallCalls, setSmallCalls] = useState(0);
   const [rides, setRides] = useState(0);
+  const [sparkles, setSparkles] = useState(0);
+  const openWork = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => window.clearTimeout(openWork.current), []);
 
   // When a visitor turns sound off, stop whatever is still ringing.
   useEffect(() => {
@@ -266,7 +266,13 @@ export default function LakeScene({ sky, labels }: { sky: Sky; labels: boolean }
     } catch {
       // See onBigLoon.
     }
-    window.location.hash = "work";
+    // Let a few windows sparkle before Work opens over them.
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setSparkles(sparkles + 1);
+    window.clearTimeout(openWork.current);
+    openWork.current = window.setTimeout(() => {
+      window.location.hash = "work";
+    }, still ? 0 : 850);
   }
 
   function onBike() {
@@ -280,7 +286,7 @@ export default function LakeScene({ sky, labels }: { sky: Sky; labels: boolean }
 
   // Alternating class names restart a CSS animation on every tap.
   const replay = (name: string, count: number) => (count === 0 ? "" : `${name}-${count % 2 ? "a" : "b"}`);
-  const motion = [replay("big", bigCalls), replay("small", smallCalls), replay("ride", rides)].join(" ");
+  const motion = [replay("big", bigCalls), replay("small", smallCalls), replay("ride", rides), replay("city", sparkles)].join(" ");
   const r = bigCalls % 2 ? 44 : 26;
   const r2 = smallCalls % 2 ? 26 : 15;
 
@@ -337,19 +343,10 @@ export default function LakeScene({ sky, labels }: { sky: Sky; labels: boolean }
                 </g>
               )}
             </svg>
-            <button type="button" className="hotspot" style={box(l.spots.skyline)} onClick={onSkyline} aria-label="Play a rising chime and open Work" />
-            <button type="button" className="hotspot" style={box(l.spots.loon)} onClick={onBigLoon} aria-label="Play the loon's tremolo call" />
-            <button type="button" className="hotspot" style={box(l.spots.loonSmall)} onClick={onSmallLoon} aria-label="Play the loon's wail call" />
-            <button type="button" className="hotspot" style={box(l.spots.bike)} onClick={onBike} aria-label="Spin the bike's freewheel" />
-            {labels &&
-              l.hints.map((h, i) => (
-                <span key={i} className="sound-hint" style={at(h)} aria-hidden="true">
-                  <svg viewBox="0 0 24 24">
-                    <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" />
-                    <path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-                  </svg>
-                </span>
-              ))}
+            <button type="button" className="hotspot hot-city" style={box(l.spots.skyline)} onClick={onSkyline} aria-label="Play a rising chime and open Work" />
+            <button type="button" className="hotspot hot-big" style={box(l.spots.loon)} onClick={onBigLoon} aria-label="Play the loon's tremolo call" />
+            <button type="button" className="hotspot hot-small" style={box(l.spots.loonSmall)} onClick={onSmallLoon} aria-label="Play the loon's wail call" />
+            <button type="button" className="hotspot hot-bike" style={box(l.spots.bike)} onClick={onBike} aria-label="Spin the bike's freewheel" />
             {labels &&
               l.labels.map((label) => (
                 <a key={label.to} href={`#${label.to}`} className="scene-label" style={at(label.pill)}>
