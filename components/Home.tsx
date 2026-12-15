@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { trapFocus } from "./trapFocus";
 import LakeScene, { type SectionId, type Sky } from "./LakeScene";
 
 const SECTIONS: { id: SectionId; label: string }[] = [
@@ -94,10 +95,14 @@ export default function Home({ sections }: { sections: Record<SectionId, ReactNo
 
   useEffect(() => {
     if (!open) return;
+    // Remember what was focused so keyboard users land back where they started.
+    const opener = document.activeElement as HTMLElement | null;
     panel.current?.focus();
     function onKey(e: KeyboardEvent) {
-      // The photo viewer handles its own Escape first.
-      if (e.key === "Escape" && !document.querySelector(".lightbox")) closeSection();
+      // The photo viewer handles its own keys first.
+      if (document.querySelector(".lightbox")) return;
+      if (e.key === "Escape") closeSection();
+      if (e.key === "Tab") trapFocus(e, panel.current);
     }
     window.addEventListener("keydown", onKey);
     const previous = document.body.style.overflow;
@@ -105,12 +110,13 @@ export default function Home({ sections }: { sections: Record<SectionId, ReactNo
     return () => {
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = previous;
+      opener?.focus?.();
     };
   }, [open]);
 
   return (
     <div className="home">
-      <main className="stage">
+      <main className="stage" inert={open ? true : undefined}>
         <LakeScene sky={weather?.sky ?? "clear"} labels={labels} />
 
         <div className="intro">
@@ -149,7 +155,7 @@ export default function Home({ sections }: { sections: Record<SectionId, ReactNo
         </nav>
       </main>
 
-      <footer className="bar">
+      <footer className="bar" inert={open ? true : undefined}>
         <p className="weather">
           <span className="weather-dot" />
           Minneapolis, MN

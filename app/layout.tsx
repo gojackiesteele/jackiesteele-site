@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Jost } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 const jost = Jost({ subsets: ["latin"], display: "swap" });
@@ -25,6 +26,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* Applies saved light/dark and sound choices before the page paints, so it never flashes. */}
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         {children}
+        {/* Vercel Web Analytics: anonymous visit counts, no cookies. */}
+        <Analytics />
       </body>
     </html>
   );

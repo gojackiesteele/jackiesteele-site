@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { trapFocus } from "./trapFocus";
 import { photos } from "./photos";
 
 export default function Gallery() {
@@ -13,9 +14,22 @@ export default function Gallery() {
     [count],
   );
 
+  const viewer = useRef<HTMLDivElement>(null);
+  const isOpen = open !== null;
+
+  const opener = useRef<HTMLElement | null>(null);
+
+  // Hand keyboard focus back to the photo that was opened.
+  useEffect(() => {
+    if (isOpen) return;
+    opener.current?.focus();
+    opener.current = null;
+  }, [isOpen]);
+
   useEffect(() => {
     if (open === null) return;
     function onKey(e: KeyboardEvent) {
+      if (e.key === "Tab") trapFocus(e, viewer.current);
       if (e.key === "Escape") setOpen(null);
       if (e.key === "ArrowRight") step(1);
       if (e.key === "ArrowLeft") step(-1);
@@ -39,7 +53,10 @@ export default function Gallery() {
             key={p.src}
             type="button"
             className="tile"
-            onClick={() => setOpen(i)}
+            onClick={(e) => {
+              opener.current = e.currentTarget;
+              setOpen(i);
+            }}
             aria-label={`View larger: ${p.alt}`}
           >
             <Image
@@ -55,6 +72,7 @@ export default function Gallery() {
 
       {current && open !== null && (
         <div
+          ref={viewer}
           className="lightbox"
           role="dialog"
           aria-modal="true"
@@ -102,7 +120,7 @@ export default function Gallery() {
           >
             ›
           </button>
-          <p className="lightbox-count">
+          <p className="lightbox-count" aria-live="polite">
             {open + 1} / {count}
           </p>
         </div>

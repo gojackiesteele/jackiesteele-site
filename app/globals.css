@@ -118,8 +118,6 @@ button:focus-visible {
   overflow: hidden;
   background: var(--sky);
   container-type: size;
-  /* One drawing unit of the scene, in screen pixels. The art is fitted to the bottom centre. */
-  --u: min(calc(100cqw / 560), calc(100cqh / 510));
   transition: background-color 0.3s ease;
 }
 
@@ -128,7 +126,29 @@ button:focus-visible {
   inset: 0;
 }
 
-.scene svg {
+/* Two arrangements of the same scene. --u is one drawing unit in screen pixels (the art is
+   fitted to the bottom centre) and --cx is the drawing's centre line. */
+.scene-wide {
+  --u: min(calc(100cqw / 560), calc(100cqh / 510));
+  --cx: 330;
+}
+
+.scene-tall {
+  display: none;
+  --u: min(calc(100cqw / 400), calc(100cqh / 450));
+  --cx: 200;
+}
+
+@media (max-aspect-ratio: 3/4) {
+  .scene-wide {
+    display: none;
+  }
+  .scene-tall {
+    display: block;
+  }
+}
+
+.scene > svg {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -173,15 +193,113 @@ button:focus-visible {
 
 @keyframes fall {
   to {
-    transform: translate(-40px, 560px);
+    transform: translate(-40px, 760px);
   }
+}
+
+/* Gentle life: loons bob, the water shimmers, beaks open on a call, wheels spin on a tap. */
+.bob {
+  animation: bob 4.6s ease-in-out infinite;
+}
+
+.bob.loon-small {
+  animation-duration: 3.8s;
+  animation-delay: -1.3s;
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(1.8px);
+  }
+}
+
+.shimmer {
+  animation: shimmer 7s ease-in-out infinite alternate;
+}
+
+@keyframes shimmer {
+  from {
+    transform: translateX(-5px);
+    opacity: 0.4;
+  }
+  to {
+    transform: translateX(5px);
+    opacity: 0.65;
+  }
+}
+
+.jaw,
+.wheel {
+  transform-box: fill-box;
+}
+
+.jaw {
+  transform-origin: 0% 50%;
+}
+
+.wheel {
+  transform-origin: 50% 50%;
+}
+
+.big-a .loon-big .jaw {
+  animation: tremolo-a 1.7s ease-out;
+}
+
+.big-b .loon-big .jaw {
+  animation: tremolo-b 1.7s ease-out;
+}
+
+.small-a .loon-small .jaw {
+  animation: wail-a 2.4s ease-in-out;
+}
+
+.small-b .loon-small .jaw {
+  animation: wail-b 2.4s ease-in-out;
+}
+
+.ride-a .wheel {
+  animation: spin-a 2s cubic-bezier(0.15, 0.6, 0.3, 1);
+}
+
+.ride-b .wheel {
+  animation: spin-b 2s cubic-bezier(0.15, 0.6, 0.3, 1);
+}
+
+/* Each pair is identical; switching between the two names restarts the animation. */
+@keyframes tremolo-a {
+  8%, 24%, 40% { transform: rotate(15deg); }
+  16%, 32% { transform: rotate(9deg); }
+  55% { transform: rotate(4deg); }
+}
+
+@keyframes tremolo-b {
+  8%, 24%, 40% { transform: rotate(15deg); }
+  16%, 32% { transform: rotate(9deg); }
+  55% { transform: rotate(4deg); }
+}
+
+@keyframes wail-a {
+  12%, 80% { transform: rotate(15deg); }
+}
+
+@keyframes wail-b {
+  12%, 80% { transform: rotate(15deg); }
+}
+
+@keyframes spin-a {
+  to { transform: rotate(1080deg); }
+}
+
+@keyframes spin-b {
+  to { transform: rotate(1080deg); }
 }
 
 /* Things placed on the scene use drawing units: --x/--y from the art's top-left corner. */
 .hotspot,
-.scene-label {
+.scene-label,
+.sound-hint {
   position: absolute;
-  left: calc(50cqw + (var(--x) - 330) * var(--u));
+  left: calc(50cqw + (var(--x) - var(--cx)) * var(--u));
   top: calc(100cqh - (400 - var(--y)) * var(--u));
 }
 
@@ -193,6 +311,37 @@ button:focus-visible {
   border-radius: 24px;
   cursor: pointer;
   padding: 0;
+}
+
+.sound-hint {
+  z-index: 1;
+  transform: translate(-50%, -50%);
+  width: clamp(24px, calc(var(--u) * 18), 30px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--mauve);
+  color: var(--navy);
+  box-shadow: 0 0 0 2px #f5eff2;
+  pointer-events: none;
+  animation: hint 2.6s ease-in-out infinite;
+}
+
+.sound-hint svg {
+  width: 62%;
+  height: 62%;
+}
+
+:root[data-sound="off"] .sound-hint {
+  opacity: 0.45;
+  animation: none;
+}
+
+@keyframes hint {
+  50% {
+    box-shadow: 0 0 0 2px #f5eff2, 0 0 0 7px rgba(245, 239, 242, 0.28);
+  }
 }
 
 .label-art path {
@@ -676,10 +825,7 @@ button:focus-visible {
   opacity: 0.8;
 }
 
-@media (max-width: 700px) {
-  h2 {
-    font-size: 31px;
-  }
+@media (max-width: 700px), (max-aspect-ratio: 3/4) {
   .nav {
     left: 0;
     right: 0;
@@ -689,6 +835,12 @@ button:focus-visible {
   }
   .intro {
     top: 64px;
+  }
+}
+
+@media (max-width: 700px) {
+  h2 {
+    font-size: 31px;
   }
   .intro h1 {
     font-size: clamp(30px, 6vh, 46px);
@@ -728,5 +880,12 @@ button:focus-visible {
   .snow,
   .rain {
     display: none;
+  }
+  .bob,
+  .shimmer,
+  .jaw,
+  .wheel,
+  .sound-hint {
+    animation: none !important;
   }
 }

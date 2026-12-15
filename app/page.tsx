@@ -70,7 +70,9 @@ export default function Page() {
           and teaching them to run what we ship. Off the clock, you&apos;ll find me riding bikes
           with <a href="https://briansteele.dev/">my favorite person</a>,{" "}
           <a href="https://shop.sisyphuscoffee.com/">roasting and drinking coffee</a>, at a
-          women-in-data meetup, or with my dogs.
+          women-in-data meetup, or with my dogs. And the loon call
+          on the home screen? That&apos;s really me: I&apos;m a Minnesota state champion loon
+          caller.
         </p>
         <div className="pills">
           {focus.map((f) => (
