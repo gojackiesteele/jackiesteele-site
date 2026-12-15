@@ -339,42 +339,32 @@ button:focus-visible {
   filter: drop-shadow(0 0 5px rgba(255, 246, 220, 0.75)) brightness(1.08);
 }
 
-/* The dogs tilt their heads toward each other when tapped. */
+/* The dogs lift their heads when tapped, and when the big loon calls. */
 .dog-head {
   transform-box: fill-box;
-  transform-origin: 50% 85%;
+  transform-origin: 25% 90%;
 }
 
-.pet-a .dog-hamilton .dog-head {
-  animation: tilt-right-a 1.5s ease-in-out;
+.pet-a .dog-head,
+.big-a .dog-head {
+  animation: perk-a 1.5s ease-in-out;
 }
 
-.pet-b .dog-hamilton .dog-head {
-  animation: tilt-right-b 1.5s ease-in-out;
+.pet-b .dog-head,
+.big-b .dog-head {
+  animation: perk-b 1.5s ease-in-out;
 }
 
-.pet-a .dog-skylar .dog-head {
-  animation: tilt-left-a 1.5s ease-in-out 0.12s;
+.dog-skylar .dog-head {
+  animation-delay: 0.15s !important;
 }
 
-.pet-b .dog-skylar .dog-head {
-  animation: tilt-left-b 1.5s ease-in-out 0.12s;
+@keyframes perk-a {
+  20%, 70% { transform: rotate(-14deg); }
 }
 
-@keyframes tilt-right-a {
-  20%, 70% { transform: rotate(16deg); }
-}
-
-@keyframes tilt-right-b {
-  20%, 70% { transform: rotate(16deg); }
-}
-
-@keyframes tilt-left-a {
-  20%, 70% { transform: rotate(-16deg); }
-}
-
-@keyframes tilt-left-b {
-  20%, 70% { transform: rotate(-16deg); }
+@keyframes perk-b {
+  20%, 70% { transform: rotate(-14deg); }
 }
 
 /* Window sparkles on the skyline, one after another. */
